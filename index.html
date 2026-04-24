@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlashMed — Flashcards para Provas de Título</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --cream:#F8F5EF;
+  --ink:#1A1612;
+  --ink2:#4A443C;
+  --ink3:#8C8278;
+  --gold:#C8A45A;
+  --gold2:#E8C87A;
+  --red:#B84040;
+  --green:#2D6A4F;
+  --white:#FFFFFF;
+  --border:#E2DDD6;
+  --card:#FFFFFF;
+  --serif:'DM Serif Display',serif;
+  --sans:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--cream);color:var(--ink);min-height:100vh}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;background:rgba(248,245,239,0.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.logo{font-family:var(--serif);font-size:1.4rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo span{color:var(--gold)}
+.nav-links{display:flex;align-items:center;gap:1.5rem}
+.nav-links a{font-size:.9rem;color:var(--ink2);text-decoration:none;font-weight:500;transition:color .2s}
+.nav-links a:hover{color:var(--ink)}
+.btn-nav{background:var(--ink);color:var(--white);padding:.5rem 1.25rem;border-radius:6px;font-size:.9rem;font-weight:500;text-decoration:none;transition:background .2s}
+.btn-nav:hover{background:var(--ink2);color:var(--white)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:6rem 2rem 4rem;max-width:1100px;margin:0 auto;gap:4rem}
+.hero-text{flex:1}
+.badge{display:inline-block;background:var(--gold);color:var(--ink);font-size:.75rem;font-weight:600;padding:.3rem .8rem;border-radius:20px;margin-bottom:1.5rem;letter-spacing:.05em;text-transform:uppercase}
+.hero h1{font-family:var(--serif);font-size:clamp(2.5rem,5vw,4rem);line-height:1.1;margin-bottom:1.25rem;color:var(--ink)}
+.hero h1 em{font-style:italic;color:var(--gold)}
+.hero p{font-size:1.1rem;color:var(--ink2);line-height:1.7;margin-bottom:2rem;max-width:520px}
+.hero-btns{display:flex;gap:1rem;flex-wrap:wrap}
+.btn-primary{background:var(--ink);color:var(--white);padding:.85rem 2rem;border-radius:8px;font-size:1rem;font-weight:500;text-decoration:none;transition:all .2s;border:none;cursor:pointer}
+.btn-primary:hover{background:var(--gold);color:var(--ink)}
+.btn-secondary{background:transparent;color:var(--ink);padding:.85rem 2rem;border-radius:8px;font-size:1rem;font-weight:500;text-decoration:none;border:1.5px solid var(--border);transition:all .2s;cursor:pointer}
+.btn-secondary:hover{border-color:var(--ink)}
+.hero-visual{flex:1;max-width:420px}
+.card-stack{position:relative;height:300px}
+.demo-card{position:absolute;background:var(--white);border-radius:16px;padding:2rem;box-shadow:0 8px 32px rgba(26,22,18,.12);border:1px solid var(--border)}
+.demo-card:nth-child(1){width:100%;top:0;transform:rotate(-3deg);z-index:1}
+.demo-card:nth-child(2){width:95%;top:12px;left:2.5%;transform:rotate(1deg);z-index:2}
+.demo-card:nth-child(3){width:90%;top:24px;left:5%;z-index:3;transform:rotate(0deg)}
+.demo-card .cat{font-size:.7rem;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem}
+.demo-card .q{font-family:var(--serif);font-size:1rem;color:var(--ink);line-height:1.5}
+.demo-card .a{font-size:.85rem;color:var(--ink2);margin-top:.75rem;line-height:1.6;display:none}
+.demo-card.active .a{display:block}
+.demo-card.active .q{color:var(--ink3);font-size:.85rem;margin-bottom:.5rem}
+
+/* STATS */
+.stats{background:var(--ink);padding:3rem 2rem;text-align:center}
+.stats-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem}
+.stat-item .num{font-family:var(--serif);font-size:2.5rem;color:var(--gold);display:block}
+.stat-item .lbl{font-size:.9rem;color:rgba(255,255,255,.6);margin-top:.25rem}
+
+/* FEATURES */
+.features{padding:5rem 2rem;max-width:1100px;margin:0 auto}
+.section-label{font-size:.8rem;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem}
+.section-title{font-family:var(--serif);font-size:clamp(1.8rem,3vw,2.5rem);color:var(--ink);margin-bottom:3rem;max-width:500px;line-height:1.2}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem}
+.feat-card{background:var(--white);border-radius:12px;padding:2rem;border:1px solid var(--border);transition:transform .2s,box-shadow .2s}
+.feat-card:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(26,22,18,.1)}
+.feat-icon{width:44px;height:44px;border-radius:10px;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.25rem}
+.feat-card h3{font-family:var(--serif);font-size:1.2rem;margin-bottom:.6rem;color:var(--ink)}
+.feat-card p{font-size:.9rem;color:var(--ink2);line-height:1.6}
+
+/* PRICING */
+.pricing{padding:5rem 2rem;background:var(--white)}
+.pricing-inner{max-width:900px;margin:0 auto;text-align:center}
+.pricing-inner .section-label{display:block}
+.pricing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem;margin-top:3rem;text-align:left}
+.price-card{border-radius:16px;padding:2rem;border:1.5px solid var(--border);background:var(--cream);position:relative;overflow:hidden}
+.price-card.featured{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.price-card.featured .price-desc,.price-card.featured .price-feature{color:rgba(255,255,255,.7)}
+.price-card.featured .price-label{color:var(--gold)}
+.popular-badge{position:absolute;top:1rem;right:1rem;background:var(--gold);color:var(--ink);font-size:.7rem;font-weight:600;padding:.25rem .7rem;border-radius:20px;text-transform:uppercase}
+.price-label{font-size:.8rem;font-weight:600;color:var(--gold);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.75rem;display:block}
+.price-name{font-family:var(--serif);font-size:1.4rem;margin-bottom:.5rem}
+.price-val{font-size:2.2rem;font-weight:600;margin:.75rem 0 .25rem}
+.price-val span{font-size:1rem;font-weight:400;opacity:.6}
+.price-desc{font-size:.85rem;color:var(--ink2);margin-bottom:1.5rem;line-height:1.5}
+.price-features{list-style:none;margin-bottom:1.75rem}
+.price-feature{font-size:.875rem;color:var(--ink2);padding:.4rem 0;display:flex;align-items:center;gap:.5rem}
+.price-feature::before{content:'✓';color:var(--green);font-weight:700;flex-shrink:0}
+.price-card.featured .price-feature::before{color:var(--gold2)}
+.btn-plan{display:block;text-align:center;padding:.85rem;border-radius:8px;font-weight:500;font-size:.95rem;text-decoration:none;transition:all .2s;border:none;cursor:pointer;width:100%}
+.btn-plan-light{background:var(--ink);color:var(--white)}
+.btn-plan-light:hover{background:var(--gold);color:var(--ink)}
+.btn-plan-dark{background:var(--gold);color:var(--ink)}
+.btn-plan-dark:hover{background:var(--gold2)}
+
+/* LOGIN MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,22,18,.6);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:20px;padding:2.5rem;width:100%;max-width:420px;position:relative}
+.modal-close{position:absolute;top:1.25rem;right:1.25rem;background:none;border:none;font-size:1.25rem;cursor:pointer;color:var(--ink3);line-height:1}
+.modal h2{font-family:var(--serif);font-size:1.8rem;margin-bottom:.4rem}
+.modal p{font-size:.9rem;color:var(--ink2);margin-bottom:1.75rem}
+.form-group{margin-bottom:1.25rem}
+.form-group label{display:block;font-size:.85rem;font-weight:500;margin-bottom:.4rem;color:var(--ink)}
+.form-group input{width:100%;padding:.75rem 1rem;border:1.5px solid var(--border);border-radius:8px;font-size:.95rem;font-family:var(--sans);color:var(--ink);background:var(--cream);transition:border .2s;outline:none}
+.form-group input:focus{border-color:var(--ink)}
+.form-error{font-size:.82rem;color:var(--red);margin-top:.4rem;display:none}
+.btn-submit{width:100%;background:var(--ink);color:var(--white);border:none;padding:.9rem;border-radius:8px;font-size:1rem;font-weight:500;cursor:pointer;transition:background .2s;font-family:var(--sans);margin-top:.5rem}
+.btn-submit:hover{background:var(--gold);color:var(--ink)}
+.modal-footer{text-align:center;margin-top:1.25rem;font-size:.875rem;color:var(--ink2)}
+.modal-footer a{color:var(--ink);font-weight:500;cursor:pointer;text-decoration:underline}
+.modal-tabs{display:flex;gap:0;margin-bottom:1.75rem;border:1.5px solid var(--border);border-radius:8px;overflow:hidden}
+.modal-tab{flex:1;padding:.6rem;text-align:center;font-size:.9rem;font-weight:500;cursor:pointer;background:none;border:none;color:var(--ink2);font-family:var(--sans);transition:all .2s}
+.modal-tab.active{background:var(--ink);color:var(--white)}
+.divider{text-align:center;margin:1rem 0;color:var(--ink3);font-size:.85rem;position:relative}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border)}
+.divider::before{left:0}.divider::after{right:0}
+
+/* FOOTER */
+footer{background:var(--ink);color:rgba(255,255,255,.5);text-align:center;padding:2rem;font-size:.85rem}
+footer strong{color:var(--white)}
+
+@media(max-width:768px){
+  .hero{flex-direction:column;padding-top:5rem}
+  .hero-visual{display:none}
+  .stats-inner{grid-template-columns:1fr}
+  nav{padding:.75rem 1rem}
+  .nav-links a:not(.btn-nav){display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Flash<span>Med</span></a>
+  <div class="nav-links">
+    <a href="#features">Funcionalidades</a>
+    <a href="#pricing">Planos</a>
+    <a href="#" class="btn-nav" onclick="openModal('login')">Entrar</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-text">
+    <span class="badge">Para provas de título e residência</span>
+    <h1>Flashcards feitos por <em>especialistas</em> para especialistas</h1>
+    <p>Estude de forma inteligente com flashcards criados por neurologistas, organizados por tema e baseados nas bancas de provas de título.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openModal('register')">Começar gratuitamente</button>
+      <a href="#pricing" class="btn-secondary">Ver planos</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="card-stack">
+      <div class="demo-card">
+        <div class="cat">Epidemiologia</div>
+        <div class="q">Qual a mortalidade da MBA pneumocócica em países desenvolvidos?</div>
+      </div>
+      <div class="demo-card">
+        <div class="cat">Diagnóstico</div>
+        <div class="q">Quais são os achados clássicos do LCR na meningite bacteriana aguda?</div>
+      </div>
+      <div class="demo-card active">
+        <div class="cat">Tratamento</div>
+        <div class="q">Dose de ceftriaxona em adultos com MBA meningocócica?</div>
+        <div class="a">2 g IV de 12/12h por 7 dias + dexametasona 0,15 mg/kg de 6/6h por 2–4 dias.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat-item"><span class="num">40+</span><span class="lbl">Flashcards por capítulo</span></div>
+    <div class="stat-item"><span class="num">100%</span><span class="lbl">Baseado em provas de título</span></div>
+    <div class="stat-item"><span class="num">Feito</span><span class="lbl">por neurologista especialista</span></div>
+  </div>
+</div>
+
+<section class="features" id="features">
+  <div class="section-label">Funcionalidades</div>
+  <h2 class="section-title">Tudo que você precisa para passar</h2>
+  <div class="features-grid">
+    <div class="feat-card">
+      <div class="feat-icon">🧠</div>
+      <h3>Flashcards inteligentes</h3>
+      <p>Sistema de repetição espaçada que prioriza os temas em que você erra mais.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📂</div>
+      <h3>Organizado por tema</h3>
+      <p>Epidemiologia, diagnóstico, tratamento, prognóstico — estude o que precisa, quando precisa.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📊</div>
+      <h3>Acompanhe seu progresso</h3>
+      <p>Veja sua taxa de acerto por categoria e identifique os pontos fracos antes da prova.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">📱</div>
+      <h3>Funciona no celular</h3>
+      <p>Estude no plantão, no ônibus ou em casa. Interface responsiva para qualquer tela.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🔒</div>
+      <h3>Conteúdo exclusivo</h3>
+      <p>Flashcards criados por especialistas, não gerados automaticamente. Revisado e atualizado.</p>
+    </div>
+    <div class="feat-card">
+      <div class="feat-icon">🎯</div>
+      <h3>Foco em provas de título</h3>
+      <p>Cada cartão cobre um ponto que já caiu ou tem alta probabilidade de cair na prova.</p>
+    </div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="pricing-inner">
+    <span class="section-label">Planos</span>
+    <h2 class="section-title" style="margin:0 auto 0;text-align:center">Escolha como quer estudar</h2>
+    <div class="pricing-grid">
+      <div class="price-card">
+        <span class="price-label">Avulso</span>
+        <div class="price-name">Por capítulo</div>
+        <div class="price-val">R$29<span>/tema</span></div>
+        <p class="price-desc">Compra única por assunto. Ideal para complementar pontos específicos.</p>
+        <ul class="price-features">
+          <li class="price-feature">Acesso permanente ao tema</li>
+          <li class="price-feature">40+ flashcards por capítulo</li>
+          <li class="price-feature">Acompanhamento de progresso</li>
+          <li class="price-feature">Acesso pelo celular</li>
+        </ul>
+        <button class="btn-plan btn-plan-light" onclick="openModal('register')">Comprar tema</button>
+      </div>
+      <div class="price-card featured">
+        <div class="popular-badge">Mais popular</div>
+        <span class="price-label">Assinatura</span>
+        <div class="price-name">Acesso completo</div>
+        <div class="price-val">R$49<span>/mês</span></div>
+        <p class="price-desc">Acesse todos os temas disponíveis e novos capítulos assim que lançados.</p>
+        <ul class="price-features">
+          <li class="price-feature">Todos os capítulos disponíveis</li>
+          <li class="price-feature">Novos temas incluídos</li>
+          <li class="price-feature">Repetição espaçada inteligente</li>
+          <li class="price-feature">Relatório de desempenho</li>
+          <li class="price-feature">Cancele quando quiser</li>
+        </ul>
+        <button class="btn-plan btn-plan-dark" onclick="openModal('register')">Assinar agora</button>
+      </div>
+      <div class="price-card">
+        <span class="price-label">Intensivo</span>
+        <div class="price-name">Pré-prova</div>
+        <div class="price-val">R$199<span>/único</span></div>
+        <p class="price-desc">Acesso completo por 6 meses. Para quem tem prova marcada e precisa focar.</p>
+        <ul class="price-features">
+          <li class="price-feature">6 meses de acesso total</li>
+          <li class="price-feature">Todos os temas de neurologia</li>
+          <li class="price-feature">Simulados por tema</li>
+          <li class="price-feature">Prioridade em novos conteúdos</li>
+        </ul>
+        <button class="btn-plan btn-plan-light" onclick="openModal('register')">Garantir acesso</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><strong>FlashMed</strong> · Flashcards médicos de alta qualidade · Feito por neurologistas para neurologistas</p>
+</footer>
+
+<!-- MODAL LOGIN/REGISTER -->
+<div class="modal-overlay" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-login" onclick="switchTab('login')">Entrar</button>
+      <button class="modal-tab" id="tab-register" onclick="switchTab('register')">Criar conta</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="form-login">
+      <h2>Bem-vindo de volta</h2>
+      <p>Acesse seus flashcards e continue de onde parou.</p>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="login-password" placeholder="••••••••">
+        <div class="form-error" id="login-error">E-mail ou senha incorretos.</div>
+      </div>
+      <button class="btn-submit" onclick="handleLogin()">Entrar</button>
+      <div class="modal-footer">
+        <a onclick="switchTab('register')">Não tem conta? Criar agora</a>
+      </div>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="form-register" style="display:none">
+      <h2>Criar conta</h2>
+      <p>Comece a estudar gratuitamente. Sem cartão de crédito.</p>
+      <div class="form-group">
+        <label>Nome completo</label>
+        <input type="text" id="reg-name" placeholder="Dr. João Silva">
+      </div>
+      <div class="form-group">
+        <label>E-mail</label>
+        <input type="email" id="reg-email" placeholder="seu@email.com">
+      </div>
+      <div class="form-group">
+        <label>Senha</label>
+        <input type="password" id="reg-password" placeholder="Mínimo 8 caracteres">
+        <div class="form-error" id="reg-error">Por favor, preencha todos os campos.</div>
+      </div>
+      <button class="btn-submit" onclick="handleRegister()">Criar conta grátis</button>
+      <div class="modal-footer">
+        <a onclick="switchTab('login')">Já tem conta? Entrar</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openModal(tab){
+  document.getElementById('authModal').classList.add('open');
+  switchTab(tab);
+}
+function closeModal(){
+  document.getElementById('authModal').classList.remove('open');
+}
+function switchTab(tab){
+  document.getElementById('form-login').style.display = tab==='login'?'block':'none';
+  document.getElementById('form-register').style.display = tab==='register'?'block':'none';
+  document.getElementById('tab-login').classList.toggle('active', tab==='login');
+  document.getElementById('tab-register').classList.toggle('active', tab==='register');
+}
+document.getElementById('authModal').addEventListener('click', function(e){
+  if(e.target === this) closeModal();
+});
+
+async function handleLogin(){
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  if(!email || !password){ errEl.style.display='block'; return; }
+  try {
+    const res = await fetch('/api/auth/login', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email, password})
+    });
+    const data = await res.json();
+    if(res.ok){ localStorage.setItem('fm_token', data.token); window.location.href='/dashboard.html'; }
+    else { errEl.textContent = data.message || 'E-mail ou senha incorretos.'; errEl.style.display='block'; }
+  } catch(e) { errEl.textContent='Erro de conexão. Tente novamente.'; errEl.style.display='block'; }
+}
+
+async function handleRegister(){
+  const name = document.getElementById('reg-name').value.trim();
+  const email = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const errEl = document.getElementById('reg-error');
+  errEl.style.display='none';
+  if(!name || !email || !password || password.length < 8){
+    errEl.textContent = !name||!email||!password ? 'Por favor, preencha todos os campos.' : 'A senha precisa ter ao menos 8 caracteres.';
+    errEl.style.display='block'; return;
+  }
+  try {
+    const res = await fetch('/api/auth/register', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name, email, password})
+    });
+    const data = await res.json();
+    if(res.ok){ localStorage.setItem('fm_token', data.token); window.location.href='/dashboard.html'; }
+    else { errEl.textContent = data.message || 'Erro ao criar conta.'; errEl.style.display='block'; }
+  } catch(e) { errEl.textContent='Erro de conexão. Tente novamente.'; errEl.style.display='block'; }
+}
+</script>
+</body>
+</html>
